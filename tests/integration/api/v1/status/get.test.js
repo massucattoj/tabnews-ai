@@ -19,4 +19,9 @@ describe("GET /api/v1/status", () => {
       opened_connections: 1,
     });
   });
+
+  // Teste sem expect de propósito, para ver o lint falhar no CI.
+  test("responde com JSON", async () => {
+    await fetch(`${baseUrl}/api/v1/status`);
+  });
 });
