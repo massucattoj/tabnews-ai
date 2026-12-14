@@ -1,10 +1,47 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
+import pg from "pg";
 
 const require = createRequire(import.meta.url);
 const NEXT_BIN = require.resolve("next/dist/bin/next");
 const STARTUP_TIMEOUT_MS = 30_000;
+
+// O `next start` roda em modo de produção e não lê o `.env.development`.
+// Carregamos aqui, e o servidor herda as variáveis pelo `process.env`.
+process.loadEnvFile(".env.development");
+
+async function waitForDatabase() {
+  const deadline = Date.now() + STARTUP_TIMEOUT_MS;
+  let lastError;
+
+  while (Date.now() < deadline) {
+    const client = new pg.Client({
+      host: process.env.POSTGRES_HOST,
+      port: process.env.POSTGRES_PORT,
+      user: process.env.POSTGRES_USER,
+      password: process.env.POSTGRES_PASSWORD,
+      database: process.env.POSTGRES_DB,
+    });
+
+    try {
+      await client.connect();
+      await client.query("SELECT 1;");
+      return;
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    } finally {
+      await client.end().catch(() => {});
+    }
+  }
+
+  throw new Error(
+    `O banco não respondeu em ${STARTUP_TIMEOUT_MS / 1000}s. ` +
+      "Ele está de pé? (docker compose -f infra/compose.yaml up -d)",
+    { cause: lastError },
+  );
+}
 
 // Pede uma porta livre ao sistema, para não colidir com um `npm run dev` aberto.
 function getFreePort() {
@@ -51,6 +88,8 @@ function stopServer(child) {
 }
 
 export default async function setup(project) {
+  await waitForDatabase();
+
   const port = await getFreePort();
   const baseUrl = `http://localhost:${port}`;
 
