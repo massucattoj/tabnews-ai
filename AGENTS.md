@@ -20,6 +20,7 @@ Implementação do [TabNews](https://www.tabnews.com.br) feita com agentes de IA
 - `npm run dev`: inicia o servidor de desenvolvimento
 - `npm run build`: gera o build de produção
 - `npm run start`: serve o build de produção
+- `npm test`: gera o build, sobe o servidor de produção, roda os testes do Vitest (`tests/`) e desliga o servidor
 - `npm run lint`: verifica o código com o ESLint
 - `npm run format`: formata os arquivos com o Prettier
 - `npm run format:check`: verifica a formatação sem alterar arquivos
