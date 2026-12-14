@@ -40,7 +40,7 @@ export default async function Home() {
   return (
     <main className={styles.main}>
       <Confetti />
-      <h1 className={styles.title}>Em construção</h1>
+      <h1 className={styles.title}>Em manutenção</h1>
       <p className={styles.description}>
         Estamos neste exato momento reconstruindo o TabNews, um lugar na
         internet para quem trabalha com tecnologia e precisa consumir conteúdos
